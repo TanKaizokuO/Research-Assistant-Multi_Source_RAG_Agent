@@ -294,4 +294,4 @@ Contributions are welcome! Please feel free to open issues or submit pull reques
 
 **TanKaizokuO** - [github.com/TanKaizokuO](https://github.com/TanKaizokuO) - tanishqbhattacharjee22@gmail.com
 
-Project Link: [https://github.com/TanKaizokuO/research-assistant](https://github.com/TanKaizokuO/research-assistant)
+Project Link: [https://github.com/TanKaizokuO/research-assistant](https://github.com/TanKaizokuO/Research-Assistant-Multi_Source_RAG_Agent)
