@@ -138,19 +138,12 @@ The project includes a comprehensive evaluation harness in `backend/evals/` desi
 
 ### Methodology & Metrics
 1. **Ragas Metrics**: Evaluates `faithfulness` (factual consistency), `answer_relevancy` (query alignment), `context_precision` (signal-to-noise ratio), and `context_recall` (ground truth coverage) using LLM-as-a-judge prompts.
-2. **Keyword Recall Baseline**: Non-LLM deterministic metric measuring the exact case-insensitive match ratio of expected technical keywords (3–6 per query) in the generated output.
+2. **Keyword Recall Baseline**: Non-LLM deterministic metric measuring the exact case-insensitive match ratio of expected technical keywords (5–6 per query) in the generated output.
 
-### Evaluation Results (GPT-OSS-20B)
+### Evaluation Results
 
-| Metric | Average Score | Description |
-|---|---|---|
-| **Keyword Recall** | 0.8833 | Non-LLM substring match of expected domain terms |
-| **Faithfulness** | 0.8692 | Measure of factual consistency between answer and retrieved context |
-| **Answer Relevancy** | 0.9033 | Measure of how directly the generated answer addresses the question |
-| **Context Precision** | 0.7839 | Signal-to-noise ratio of retrieved context chunks |
-| **Context Recall** | 0.8529 | Measure of how well retrieved context covers the ground truth |
+**There are no valid results to report yet.** Scores listed here before 2026-12-28 were removed because `run_eval.py` could not have produced them. Keyword recall is the number of matched keywords divided by 5 or 6, and none of the 25 published per-query values was such a fraction. The other metrics came from the same report, so they were removed too.
 
-*See `backend/evals/results.md` for the full per-query breakdown and analysis.*
 ### Running Evals Locally
 To execute the evaluation suite against a local backend server:
 
