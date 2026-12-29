@@ -15,7 +15,7 @@ from tavily import TavilyClient
 from datetime import datetime, timezone
 from output_schemas.schema import SourceSchema
 from typing import List
-from langchain_openai import ChatOpenAI
+from llm import make_llm
 from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 
@@ -27,9 +27,7 @@ _EXTRACT_BATCH_SIZE = 5
 _EXTRACT_MAX_URLS = 20  # hard cap to stay within free-tier usage
 _SUMMARY_MAX_LENGTH = 2000  # must match SourceSchema.summary max_length
 load_dotenv()
-SUMMARISER_MODEL = ChatOpenAI(
-    model="openai/gpt-oss-20b",
-    base_url="https://integrate.api.nvidia.com/v1",
+SUMMARISER_MODEL = make_llm(
     api_key=os.getenv("NVIDIA_API_KEY"),
     temperature=0.1
 )

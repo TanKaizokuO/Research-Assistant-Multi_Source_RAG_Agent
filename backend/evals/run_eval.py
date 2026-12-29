@@ -15,6 +15,9 @@ from typing import Any, Dict, List, Tuple
 
 import requests
 
+# Run as a script from the repo root, so put backend/ on the path for `llm`.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 
 def check_prerequisites() -> Tuple[str, str]:
     """Check required environment variables and dependencies.
@@ -25,7 +28,7 @@ def check_prerequisites() -> Tuple[str, str]:
     if not nvidia_api_key:
         print("[ERROR] NVIDIA_API_KEY environment variable is not set.", file=sys.stderr)
         print(
-            "Ragas evaluation requires a valid NVIDIA_API_KEY for the Kimi K3 LLM judge "
+            "Ragas evaluation requires a valid NVIDIA_API_KEY for the LLM judge "
             "(via NVIDIA's OpenAI-compatible endpoint); embeddings run locally via BGE.",
             file=sys.stderr,
         )
@@ -35,7 +38,7 @@ def check_prerequisites() -> Tuple[str, str]:
     try:
         import datasets  # noqa: F401
         import ragas  # noqa: F401
-        from langchain_openai import ChatOpenAI  # noqa: F401
+        from llm import make_llm  # noqa: F401
         from langchain_huggingface import HuggingFaceEmbeddings  # noqa: F401
         from ragas import evaluate  # noqa: F401
         from ragas.embeddings import LangchainEmbeddingsWrapper  # noqa: F401
@@ -132,7 +135,7 @@ def main():
 
     # Deferred imports after check_prerequisites
     from datasets import Dataset
-    from langchain_openai import ChatOpenAI
+    from llm import make_llm
     from langchain_huggingface import HuggingFaceEmbeddings
     from ragas import evaluate
     from ragas.embeddings import LangchainEmbeddingsWrapper
@@ -194,13 +197,7 @@ def main():
         }
     )
 
-    llm = LangchainLLMWrapper(
-        ChatOpenAI(
-            model="openai/gpt-oss-20b",
-            base_url="https://integrate.api.nvidia.com/v1",
-            api_key=nvidia_api_key,
-        )
-    )
+    llm = LangchainLLMWrapper(make_llm(api_key=nvidia_api_key))
     # Local BGE embeddings — same model used for retrieval (pdf_ingestion.EMBED_MODEL),
     # avoids needing a second embeddings API key.
     embeddings = LangchainEmbeddingsWrapper(HuggingFaceEmbeddings(model_name="BAAI/bge-base-en"))

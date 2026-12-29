@@ -4,14 +4,12 @@ import re
 from langchain_community.utilities.arxiv import ArxivAPIWrapper
 from langchain_core.messages import HumanMessage
 from logger import get_logger
-from langchain_openai import ChatOpenAI
+from llm import make_llm
 from urllib.parse import urlparse
 
 logger = get_logger(__name__)
 load_dotenv()
-SUMMARISER_MODEL = ChatOpenAI(
-    model="openai/gpt-oss-20b",
-    base_url="https://integrate.api.nvidia.com/v1",
+SUMMARISER_MODEL = make_llm(
     api_key=os.getenv("NVIDIA_API_KEY"),
     temperature=0.1
 )

@@ -13,7 +13,7 @@
 
 </div>
 
-A research assistant that ingests user-uploaded PDFs into a local vector database using section-aware chunking and hybrid search (dense + sparse BM25 + cross-encoder reranking). A LangGraph agent powered by NVIDIA-hosted GPT-OSS-20B (`openai/gpt-oss-20b`) dynamically selects reasoning tools, queries local documents alongside live academic APIs (arXiv, Semantic Scholar) and web search (Tavily), and streams responses plus tool invocation logs to the UI over Server-Sent Events.
+A research assistant that ingests user-uploaded PDFs into a local vector database using section-aware chunking and hybrid search (dense + sparse BM25 + cross-encoder reranking). A LangGraph agent powered by NVIDIA-hosted Nemotron 3.5 Lightning (`nvidia/nemotron-3.5-lightning-30b-a3b`) dynamically selects reasoning tools, queries local documents alongside live academic APIs (arXiv, Semantic Scholar) and web search (Tavily), and streams responses plus tool invocation logs to the UI over Server-Sent Events.
 
 <div align="center">
 
@@ -81,8 +81,8 @@ curl -X POST "http://localhost:8000/literature/review" \
 
 ```mermaid
 graph TD
-    START([START]) --> router[Router Node<br/><i>GPT-OSS-20B structured output</i>]
-    router --> agent[Agent Node<br/><i>GPT-OSS-20B tool reasoning</i>]
+    START([START]) --> router[Router Node<br/><i>Nemotron 3.5 Lightning structured output</i>]
+    router --> agent[Agent Node<br/><i>Nemotron 3.5 Lightning tool reasoning</i>]
     agent --> condition{Tool calls requested?<br/>& Tool rounds < 3}
     condition -- Yes --> tools[Tools Node<br/><i>executes research_topic, literature_review, citation_graph</i>]
     tools --> agent
@@ -108,7 +108,7 @@ graph TD
         BM25 --> RRF
         RRF --> Rerank[Cross-Encoder Reranker<br/><i>ms-marco-MiniLM-L-6-v2</i>]
         Rerank --> Context[Top-K Chunks<br/><i>with section & page metadata</i>]
-        Context --> LLM[LLM Synthesis<br/><i>GPT-OSS-20B with Citations</i>]
+        Context --> LLM[LLM Synthesis<br/><i>Nemotron 3.5 Lightning with Citations</i>]
     end
 ```
 
@@ -125,10 +125,10 @@ $$RRF(d) = \sum_{m \in M} \frac{1}{60 + r_m(d)}$$
 The top fused candidates are then passed through a cross-encoder reranker (`cross-encoder/ms-marco-MiniLM-L-6-v2`). This dual-stage design avoids expensive full-corpus cross-attention while delivering precise relevance scoring for final LLM context assembly.
 
 ### Citation Traceability
-To eliminate ungrounded citations in generated reviews, metadata (`title`, `authors`, `year`, `doi`, `filename`, `section`, `page_start`, `page_end`) is stored alongside document text in ChromaDB and parsed into `LiteratureChunk` Pydantic models in `backend/services/literature_service.py`. When constructing prompts for GPT-OSS-20B, every context snippet includes source headers formatted as `[From: "Title" by Authors (Year) — Section: Methods, p.4-5]`. The system prompt instructs the model to cite exact primary sections and page ranges (e.g., `(Smith et al. 2021, Methods, p.4)`), establishing end-to-end traceability from the final response back to original PDF pages.
+To eliminate ungrounded citations in generated reviews, metadata (`title`, `authors`, `year`, `doi`, `filename`, `section`, `page_start`, `page_end`) is stored alongside document text in ChromaDB and parsed into `LiteratureChunk` Pydantic models in `backend/services/literature_service.py`. When constructing prompts for Nemotron 3.5 Lightning, every context snippet includes source headers formatted as `[From: "Title" by Authors (Year) — Section: Methods, p.4-5]`. The system prompt instructs the model to cite exact primary sections and page ranges (e.g., `(Smith et al. 2021, Methods, p.4)`), establishing end-to-end traceability from the final response back to original PDF pages.
 
 ### Agent Architecture & Deterministic Controls
-The agent loop (`backend/api/agent/agent.py`) is structured as a LangGraph state machine (`StateGraph`). A Router node invokes GPT-OSS-20B (`openai/gpt-oss-20b`) with structured output (`RouterOutput`) to select relevant tools up front. To prevent infinite agent execution loops and manage API costs, `should_continue` enforces a hard cap of 3 tool rounds (`_MAX_TOOL_ROUNDS = 3`). Once reached, the Agent node is invoked without tool bindings, forcing immediate text synthesis from gathered context. Real-time agent status, tool invocations, and token streams are delivered to the frontend over Server-Sent Events (SSE) using FastAPI's `StreamingResponse` wrapping `astream_events`.
+The agent loop (`backend/api/agent/agent.py`) is structured as a LangGraph state machine (`StateGraph`). A Router node invokes Nemotron 3.5 Lightning (`nvidia/nemotron-3.5-lightning-30b-a3b`) with structured output (`RouterOutput`) to select relevant tools up front. To prevent infinite agent execution loops and manage API costs, `should_continue` enforces a hard cap of 3 tool rounds (`_MAX_TOOL_ROUNDS = 3`). Once reached, the Agent node is invoked without tool bindings, forcing immediate text synthesis from gathered context. Real-time agent status, tool invocations, and token streams are delivered to the frontend over Server-Sent Events (SSE) using FastAPI's `StreamingResponse` wrapping `astream_events`.
 
 ---
 
@@ -168,7 +168,7 @@ Results are saved to [`backend/evals/results.md`](backend/evals/results.md). See
 | --- | --- | --- |
 | **Backend Framework** | Web API & Server | FastAPI, Uvicorn |
 | **Agent Orchestration** | Graph State Machine | LangGraph (`StateGraph`), LangChain Core |
-| **LLM Reasoning** | Language Model | `openai/gpt-oss-20b` via NVIDIA-hosted OpenAI-compatible API (`ChatOpenAI`) |
+| **LLM Reasoning** | Language Model | `nvidia/nemotron-3.5-lightning-30b-a3b` via NVIDIA-hosted OpenAI-compatible API (`ChatOpenAI`) |
 | **Vector Database** | Local Vector Store | ChromaDB (`PersistentClient`, HNSW Cosine Index) |
 | **Embeddings & Reranking** | Dense & Reranker Models | `BAAI/bge-base-en`, `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | **Sparse Retrieval** | Lexical Search Index | `rank-bm25` (BM25Okapi) |
@@ -231,7 +231,7 @@ The project is fully containerized — both `backend/` and `frontend/` ship stan
    ```
    Edit `backend/.env` with your API credentials:
    ```env
-   GOOGLE_API_KEY=your_google_api_key_here
+   NVIDIA_API_KEY=your_nvidia_api_key_here
    TAVILY_API_KEY=your_tavily_api_key_here
    SEMANTIC_SCHOLAR_API_KEY=your_semantic_scholar_api_key_here
    LANGCHAIN_TRACING_V2=true

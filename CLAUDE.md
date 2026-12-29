@@ -1,5 +1,5 @@
 # research-assistant
-Multi-source research agent: FastAPI + LangGraph backend (hybrid dense/BM25 RAG over user PDFs in ChromaDB, arXiv, Semantic Scholar, Tavily) streaming over SSE to a React 19/Vite frontend. LLM is NVIDIA-hosted `openai/gpt-oss-20b` via langchain_openai.
+Multi-source research agent: FastAPI + LangGraph backend (hybrid dense/BM25 RAG over user PDFs in ChromaDB, arXiv, Semantic Scholar, Tavily) streaming over SSE to a React 19/Vite frontend. LLM is NVIDIA-hosted `nvidia/nemotron-3.5-lightning-30b-a3b` via langchain_openai, set in `backend/llm.py`.
 
 ## Map
 - `backend/main.py` starts uvicorn; `backend/api/app.py` = app factory (CORS, rate limits, routers).

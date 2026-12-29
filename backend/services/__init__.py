@@ -6,16 +6,12 @@ Import with:
 """
 import os
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
+
+from llm import make_llm
 
 load_dotenv()
 
-NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
-KIMI_MODEL = "openai/gpt-oss-20b"
-
-LLM = ChatOpenAI(
-    model=KIMI_MODEL,
-    base_url=NVIDIA_BASE_URL,
+LLM = make_llm(
     api_key=os.getenv("NVIDIA_API_KEY"),
     temperature=0.1
 )

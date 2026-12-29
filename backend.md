@@ -1,6 +1,6 @@
 # Research Assistant - Backend Current State
 
-The backend is built as a **FastAPI** application that serves as the core orchestration layer for the AI Research Assistant. It interfaces with academic APIs, a local vector database, web search APIs, and NVIDIA-hosted GPT-OSS-20B (`openai/gpt-oss-20b`) via LangChain's OpenAI-compatible client and LangGraph.
+The backend is built as a **FastAPI** application that serves as the core orchestration layer for the AI Research Assistant. It interfaces with academic APIs, a local vector database, web search APIs, and NVIDIA-hosted Nemotron 3.5 Lightning (`nvidia/nemotron-3.5-lightning-30b-a3b`) via LangChain's OpenAI-compatible client and LangGraph.
 
 ---
 
@@ -26,8 +26,9 @@ The backend is built as a **FastAPI** application that serves as the core orches
 
 ### 2. LangGraph ReAct Agent (`backend/api/agent/`)
 - **`agent.py`**: Builds the agent workflow graph:
-  - **Router Node**: Uses GPT-OSS-20B (`openai/gpt-oss-20b`) with structured output to dynamically select which tools are required for the user's query.
-  - **Agent Node**: Primary reasoning model, also GPT-OSS-20B.
+  - **Router Node**: Uses Nemotron 3.5 Lightning (`nvidia/nemotron-3.5-lightning-30b-a3b`) with structured output to dynamically select which tools are required for the user's query.
+  - **Agent Node**: Primary reasoning model, also Nemotron 3.5 Lightning.
+  - The model name, endpoint and settings live in one place, `backend/llm.py`.
   - **Tool Loop & Constraints**: Implements a hard cap of **3 tool rounds** to prevent run-away loops.
 - **`tools.py`**: Implements 4 LangChain tools:
   - `research_topic`: Synthesizes arXiv, Semantic Scholar, and Web search.
@@ -51,7 +52,7 @@ The backend is built as a **FastAPI** application that serves as the core orches
 
 ## ⚙️ Configuration & Environment Variables
 Configured via the `backend/.env` file:
-- `NVIDIA_API_KEY`: NVIDIA API authentication for GPT-OSS-20B (used by `ChatOpenAI` against `https://integrate.api.nvidia.com/v1`).
+- `NVIDIA_API_KEY`: NVIDIA API authentication for Nemotron 3.5 Lightning (used by `ChatOpenAI` against `https://integrate.api.nvidia.com/v1`).
 - `TAVILY_API_KEY`: Web search API.
 - `SEMANTIC_SCHOLAR_API_KEY`: For higher rate-limits on Semantic Scholar graph lookups.
 - `LANGCHAIN_TRACING_V2` / `LANGCHAIN_API_KEY` / `LANGCHAIN_PROJECT`: optional LangSmith tracing, auto-picked up by LangChain at import time.
